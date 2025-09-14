@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mini Social Media App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0; padding: 0;
+      background: #f0f2f5;
+    }
+    header {
+      background: #1877f2;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      font-size: 1.5em;
+    }
+    .container {
+      max-width: 600px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+    }
+    textarea {
+      width: 100%;
+      padding: 10px;
+      resize: none;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px 15px;
+      border: none;
+      background-color: #1877f2;
+      color: white;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .post {
+      border-bottom: 1px solid #ccc;
+      padding: 15px 0;
+    }
+    .post .content {
+      font-size: 1.1em;
+      margin-bottom: 10px;
+    }
+    .post .actions {
+      font-size: 0.9em;
+      color: #555;
+    }
+    .post .actions span {
+      margin-right: 10px;
+      cursor: pointer;
+    }
+    .comments {
+      margin-top: 10px;
+      padding-left: 15px;
+    }
+    .comment {
+      font-size: 0.9em;
+      color: #333;
+      margin-bottom: 5px;
+    }
+    .comment-input {
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>Mini Social Media App</header>
+
+  <div class="container">
+    <h3>Create a Post</h3>
+    <textarea id="post-content" rows="3" placeholder="What's on your mind?"></textarea>
+    <button onclick="createPost()">Post</button>
+  </div>
+
+  <div class="container" id="posts-container">
+    <h3>Feed</h3>
+    <!-- Posts will appear here -->
+  </div>
+
+  <script>
+    let posts = JSON.parse(localStorage.getItem('posts')) || [];
+
+    function savePosts() {
+      localStorage.setItem('posts', JSON.stringify(posts));
+    }
+
+    function createPost() {
+      const content = document.getElementById('post-content').value.trim();
+      if (content === '') return alert('Post cannot be empty.');
+
+      posts.unshift({
+        id: Date.now(),
+        content,
+        likes: 0,
+        comments: [],
+      });
+
+      document.getElementById('post-content').value = '';
+      savePosts();
+      renderPosts();
+    }
+
+    function likePost(id) {
+      const post = posts.find(p => p.id === id);
+      post.likes++;
+      savePosts();
+      renderPosts();
+    }
+
+    function deletePost(id) {
+      posts = posts.filter(p => p.id !== id);
+      savePosts();
+      renderPosts();
+    }
+
+    function addComment(id, inputId) {
+      const input = document.getElementById(inputId);
+      const comment = input.value.trim();
+      if (comment === '') return;
+
+      const post = posts.find(p => p.id === id);
+      post.comments.push(comment);
+      input.value = '';
+      savePosts();
+      renderPosts();
+    }
+
+    function renderPosts() {
+      const container = document.getElementById('posts-container');
+      container.innerHTML = '<h3>Feed</h3>';
+
+      posts.forEach(post => {
+        const div = document.createElement('div');
+        div.className = 'post';
+
+        const commentInputId = `comment-${post.id}`;
+
+        div.innerHTML = `
+          <div class="content">${post.content}</div>
+          <div class="actions">
+            <span onclick="likePost(${post.id})">👍 ${post.likes}</span>
+            <span onclick="deletePost(${post.id})">🗑️ Delete</span>
+          </div>
+          <div class="comments">
+            ${post.comments.map(c => `<div class="comment">💬 ${c}</div>`).join('')}
+            <div class="comment-input">
+              <input type="text" id="${commentInputId}" placeholder="Write a comment..." style="width: 80%;">
+              <button onclick="addComment(${post.id}, '${commentInputId}')">Reply</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // Initial render
+    renderPosts();
+  </script>
+
+</body>
+</html>
